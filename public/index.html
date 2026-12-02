@@ -1,0 +1,224 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Fate Five 지역 지도</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Nanum+Myeongjo:wght@400;700;800&family=Silkscreen&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div id="app" data-view="iso">
+  <div id="stage" aria-label="3D 지역 지도. 드래그해서 돌리고 휠로 확대합니다." role="img">
+    <canvas id="view"></canvas>
+  </div>
+  <div id="pins"></div>
+  <div id="tip" hidden></div>
+
+  <header id="title">
+    <span class="eyebrow" id="eyebrow">Fate Five Dungeon · Region Atlas</span>
+    <span id="en">Ashen Cemetery</span>
+    <h1 id="name">잿빛 묘지</h1>
+    <p id="desc"></p>
+    <div id="hud" class="px-box">
+      <span class="hk"><kbd>WASD</kbd> 이동 · <kbd>Space</kbd> 점프 · <kbd>Shift</kbd> 달리기 · <kbd>E</kbd> 상호작용 · <kbd>X</kbd> 앉기·타기 · <kbd>Ctrl</kbd> 수영(물속) · <kbd>F5</kbd>/<kbd>V</kbd> 시점 · <kbd>G</kbd> 지도 보기</span>
+      <span class="sub">공중에서 <kbd>Space</kbd> 한 번 더 = 2단 점프 · <kbd>Q</kbd> <kbd>E</kbd> 회전 · 휠 확대 · <kbd>R</kbd> 처음 자리</span>
+      <span class="sub pv">클릭하면 마우스로 둘러보기 · <kbd>Esc</kbd> 풀기</span>
+      <span class="hi">◐ 이동 · ▲ 점프(공중에서 한 번 더) · ◆ 상호작용 · ◎ 시점</span>
+      <span id="hud-disc"></span>
+    </div>
+  </header>
+
+  <button type="button" id="sheet-toggle" class="px-btn" aria-expanded="false" aria-controls="panel">장소 · 정보</button>
+
+  <aside id="panel" class="px-box">
+    <section id="acts-sec">
+      <h2>움직여 보기 <small>INTERACT</small></h2>
+      <ul id="acts"></ul>
+    </section>
+    <section>
+      <h2>주요 장소 <small><span id="disc" class="disc" hidden></span>PLACES</small></h2>
+      <ul id="places"></ul>
+    </section>
+    <section>
+      <h2><span id="info-title">출몰 몬스터</span> <small id="info-en">BESTIARY</small></h2>
+      <ul id="mobs"></ul>
+    </section>
+    <div class="keys">
+      지도 위 깜빡이는 마름모를 누르면 움직여요<br>
+      낮 · 밤 버튼으로 시간을 바꿔요(기본은 지도마다 다름)<br>
+      드래그 회전 · 휠 확대 · 우클릭 드래그 이동<br>
+      <kbd>G</kbd> 들어가기 · 정령이 되어 지도 안을 걸어요<br>
+      <kbd>Q</kbd> <kbd>E</kbd> 45° 회전 · <kbd>R</kbd> 처음 시점<br>
+      <kbd>1</kbd>–<kbd>5</kbd> 지도 · <kbd>←</kbd> <kbd>→</kbd> 이전/다음 · <kbd>↑</kbd> <kbd>↓</kbd> 카테고리<br>
+      <kbd>M</kbd> 소리 끄기/켜기
+    </div>
+    <section id="credits-sec" hidden>
+      <button type="button" id="credits-btn" aria-expanded="false" aria-controls="credits">크레딧</button>
+      <ul id="credits" hidden></ul>
+    </section>
+  </aside>
+
+  <div id="bottom">
+    <div id="ctrl">
+      <button type="button" class="px-btn lbl-sm" id="play" aria-pressed="false">들어가기</button>
+      <div id="sndw">
+        <button type="button" class="px-btn ico" id="snd" aria-expanded="false" aria-controls="sndpop" aria-label="소리 설정">🔊</button>
+        <div id="sndpop" class="px-box" role="group" aria-label="소리 크기" hidden>
+          <label>음악 <input type="range" id="vol-bgm" min="0" max="100" step="1"><output id="vol-bgm-o"></output></label>
+          <label>환경음 <input type="range" id="vol-amb" min="0" max="100" step="1"><output id="vol-amb-o"></output></label>
+          <label>효과음 <input type="range" id="vol-sfx" min="0" max="100" step="1"><output id="vol-sfx-o"></output></label>
+          <button type="button" class="px-btn lbl-sm" id="vol-mute" aria-pressed="false">음소거</button>
+          <span class="note" id="snd-note" hidden>소리 파일이 아직 없어요</span>
+        </div>
+      </div>
+      <div class="grp">
+        <button type="button" class="px-btn ico" id="rl" aria-label="왼쪽으로 45도 회전">&lt;</button>
+        <button type="button" class="px-btn ico" id="rr" aria-label="오른쪽으로 45도 회전">&gt;</button>
+        <button type="button" class="px-btn ico" id="zi" aria-label="확대">+</button>
+        <button type="button" class="px-btn ico" id="zo" aria-label="축소">-</button>
+        <button type="button" class="px-btn lbl-sm" id="home">처음 시점</button>
+        <button type="button" class="px-btn ico" id="fs" aria-pressed="false" aria-label="전체 화면" title="전체 화면">⛶</button>
+      </div>
+      <button type="button" class="px-btn lbl-sm" id="more" aria-expanded="false" aria-controls="opts">보기</button>
+      <div id="opts" class="px-box">
+        <div class="grp">
+          <button type="button" class="px-btn lbl-sm" id="auto" aria-pressed="true">자동 회전</button>
+          <button type="button" class="px-btn lbl-sm" id="lbl" aria-pressed="true">라벨</button>
+          <button type="button" class="px-btn lbl-sm" id="dth" aria-pressed="true">디더링</button>
+        </div>
+        <div class="grp" role="group" aria-label="시간">
+          <button type="button" class="px-btn lbl-sm" id="tauto" aria-pressed="true">기본</button>
+          <button type="button" class="px-btn lbl-sm" id="tday" aria-pressed="false">낮</button>
+          <button type="button" class="px-btn lbl-sm" id="tnight" aria-pressed="false">밤</button>
+        </div>
+        <div class="grp" role="group" aria-label="도트 크기">
+          <span class="px-btn lbl-sm" aria-hidden="true" style="cursor:default">도트</span>
+          <button type="button" class="px-btn pxb" data-px="2" aria-pressed="true">2</button>
+          <button type="button" class="px-btn pxb" data-px="3" aria-pressed="false">3</button>
+          <button type="button" class="px-btn pxb" data-px="4" aria-pressed="false">4</button>
+        </div>
+      </div>
+    </div>
+    <nav id="nav" class="px-box" aria-label="지도 선택">
+      <div id="cats" role="group" aria-label="카테고리"></div>
+      <div id="tabs"></div>
+    </nav>
+    <div id="compass" class="px-box" aria-hidden="true">
+      <svg viewBox="0 0 11 11" shape-rendering="crispEdges">
+        <g id="compass-needle">
+          <rect x="5" y="1" width="1" height="4" fill="#e0474f"/>
+          <rect x="4" y="2" width="3" height="2" fill="#e0474f"/>
+          <rect x="5" y="6" width="1" height="4" fill="#a1949f"/>
+          <rect x="4" y="7" width="3" height="2" fill="#a1949f"/>
+          <rect x="5" y="5" width="1" height="1" fill="#ece4d4"/>
+        </g>
+      </svg>
+    </div>
+  </div>
+
+  <div id="xhair" aria-hidden="true"></div>
+  <button type="button" id="prompt" class="px-box" hidden></button>
+  <div id="toast" class="px-box" role="status" hidden></div>
+  <div id="touchpad">
+    <div id="joy" aria-label="이동 조이스틱"><span id="joy-k"></span></div>
+    <div id="tbtns">
+      <button type="button" class="px-btn" id="bjump">점프</button>
+      <button type="button" class="px-btn" id="bact" disabled>상호작용</button>
+      <button type="button" class="px-btn" id="bview" aria-pressed="false">시점</button>
+      <button type="button" class="px-btn" id="bsit">앉기</button>
+      <button type="button" class="px-btn" id="bswim" aria-pressed="false" disabled>수영</button>
+    </div>
+  </div>
+
+  <div id="loading">지도를 그리는 중</div>
+  <div id="fade" aria-hidden="true"></div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<!-- 불러오는 순서가 중요합니다: 엔진 → 지도(탭 순서 = 여기 순서) → 소리 → 날씨 → 앱 -->
+<script src="js/core/voxel.js"></script>
+<script src="js/core/kit.js"></script>
+<script src="js/core/kit2.js"></script>
+<script src="maps/dungeon/ashen/ashen.js"></script>
+<script src="maps/dungeon/forest/forest.js"></script>
+<script src="maps/dungeon/cathedral/cathedral.js"></script>
+<script src="maps/dungeon/abyss/abyss.js"></script>
+<script src="maps/dungeon/frost/frost.js"></script>
+<script src="maps/village/millbrook/millbrook.js"></script>
+<script src="maps/village/millbrook/millbrook-mill.js"></script>
+<script src="maps/village/millbrook/millbrook-inn.js"></script>
+<script src="maps/village/harbor/harbor.js"></script>
+<script src="maps/village/harbor/harbor-chapel.js"></script>
+<script src="maps/village/harbor/harbor-lighthouse.js"></script>
+<script src="maps/village/ironhollow/ironhollow.js"></script>
+<script src="maps/village/ironhollow/ironhollow-forge.js"></script>
+<script src="maps/village/ironhollow/ironhollow-tavern.js"></script>
+<script src="maps/village/ironhollow/ironhollow-mine.js"></script>
+<script src="maps/village/ironhollow/ironhollow-goldmine.js"></script>
+<script src="maps/village/ironhollow/ironhollow-orichalcum.js"></script>
+<script src="maps/village/silverleaf/silverleaf.js"></script>
+<script src="maps/village/silverleaf/silverleaf-elder.js"></script>
+<script src="maps/village/silverleaf/silverleaf-cellar.js"></script>
+<script src="maps/village/harvest/harvest.js"></script>
+<script src="maps/village/harvest/harvest-barn.js"></script>
+<script src="maps/village/harvest/harvest-mill.js"></script>
+<script src="maps/kingdom/_kit.js"></script>
+<script src="maps/kingdom/market/market.js"></script>
+<script src="maps/kingdom/market/market-guildhall.js"></script>
+<script src="maps/kingdom/elmrow/elmrow.js"></script>
+<script src="maps/kingdom/elmrow/elmrow-chapel.js"></script>
+<script src="maps/kingdom/elmrow/elmrow-bakery.js"></script>
+<script src="maps/kingdom/canal/canal.js"></script>
+<script src="maps/kingdom/canal/canal-warehouse.js"></script>
+<script src="maps/kingdom/castlegate/castlegate.js"></script>
+<script src="maps/kingdom/castlegate/castlegate-gatehouse.js"></script>
+<script src="maps/kingdom/innerkeep/innerkeep.js"></script>
+<script src="maps/kingdom/innerkeep/innerkeep-tower.js"></script>
+<script src="maps/magic/academy/academy.js"></script>
+<script src="maps/magic/academy/academy-tower.js"></script>
+<script src="maps/magic/academy/academy-library.js"></script>
+<script src="maps/magic/alembic/alembic.js"></script>
+<script src="maps/magic/alembic/alembic-potionshop.js"></script>
+<script src="maps/magic/alembic/alembic-glassworks.js"></script>
+<script src="maps/magic/stellaris/stellaris.js"></script>
+<script src="maps/magic/stellaris/stellaris-observatory.js"></script>
+<script src="maps/magic/stellaris/stellaris-astrologer.js"></script>
+<script src="maps/magic/cogspire/cogspire.js"></script>
+<script src="maps/magic/cogspire/cogspire-clocktower.js"></script>
+<script src="maps/magic/cogspire/cogspire-golemworks.js"></script>
+<script src="maps/magic/lunaris/lunaris.js"></script>
+<script src="maps/magic/lunaris/lunaris-spire.js"></script>
+<script src="maps/magic/lunaris/lunaris-archive.js"></script>
+<script src="maps/lands/_kit.js"></script>
+<script src="maps/lands/leyndell/leyndell.js"></script>
+<script src="maps/lands/leyndell/leyndell-sub.js"></script>
+<script src="maps/lands/flamepeak/flamepeak.js"></script>
+<script src="maps/lands/flamepeak/flamepeak-forge.js"></script>
+<script src="maps/lands/mohgwyn/mohgwyn.js"></script>
+<script src="maps/lands/mohgwyn/mohgwyn-sub.js"></script>
+<script src="maps/lands/elphael/elphael.js"></script>
+<script src="maps/lands/elphael/elphael-sub.js"></script>
+<script src="maps/lands/farum/farum.js"></script>
+<script src="maps/lands/farum/farum-sub.js"></script>
+<script src="maps/orario/_kit.js"></script>
+<script src="maps/orario/babel/babel.js"></script>
+<script src="maps/orario/babel/babel-guild.js"></script>
+<script src="maps/orario/mistress/mistress.js"></script>
+<script src="maps/orario/mistress/mistress-tavern.js"></script>
+<script src="maps/orario/hestia/hestia.js"></script>
+<script src="maps/orario/hestia/hestia-manor.js"></script>
+<script src="maps/orario/hestia/hestia-forge.js"></script>
+<script src="maps/orario/hestia/hestia-church.js"></script>
+<script src="maps/orario/loki/loki.js"></script>
+<script src="maps/orario/loki/loki-manor.js"></script>
+<script src="maps/orario/freya/freya.js"></script>
+<script src="maps/orario/freya/freya-hall.js"></script>
+<script src="js/audio/manifest.js"></script>
+<script src="js/audio/audio-map.js"></script>
+<script src="js/fx.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
