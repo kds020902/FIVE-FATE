@@ -1,6 +1,7 @@
 # Fate Five 지역 지도
 
 복셀(작은 정육면체 블록)로 만든 판타지 지역 지도 71장. Firebase Hosting으로 배포하는 정적 웹사이트입니다(서버 코드 없음).
+100% AI USE VIVECODING
 
 ## 폴더 구조
 
